@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: dental_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_pass
+      MYSQL_DATABASE: dental_cost_db
+      MYSQL_USER: dental_user
+      MYSQL_PASSWORD: dental_pass
+    ports:
+      - '3306:3306'
+    volumes:
+      - dental_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-u', 'dental_user', '-pdental_pass']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: dental_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: dental_user
+      PMA_PASSWORD: dental_pass
+    ports:
+      - '8080:80'
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  dental_mysql_data:
